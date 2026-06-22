@@ -1,0 +1,17 @@
+# Python 3.9.6 was used for the generated results and final package checks.
+numpy==1.26.4
+torch==2.8.0
+pygame==2.6.1
+gym==0.26.2
+wandb==0.26.1
+tensorboardX==2.6.5
+pandas==2.3.3
+scipy==1.13.1
+omegaconf==2.3.1
+quantecon==0.11.2
+matplotlib==3.9.4
+imageio==2.37.2
+imageio-ffmpeg==0.6.0
+pypdf==6.13.2
+pdfplumber==0.11.8
+pymupdf==1.26.5

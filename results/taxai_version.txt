@@ -1,0 +1,4 @@
+upstream_repository=https://github.com/jidiai/TaxAI
+upstream_commit=04e7cb17071d942366eb0cad4fb4ba57d02bf612
+local_additions=cfg/fast.yaml; agents/models/ generated checkpoints
+packaging_note=.git is excluded from the submission zip; this file records the source commit used for the bundled TaxAI copy.
