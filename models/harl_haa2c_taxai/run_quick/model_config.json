@@ -40,8 +40,8 @@
       "data_chunk_length": 10,
       "gain": 0.01,
       "hidden_sizes": [
-        64,
-        64
+        128,
+        128
       ],
       "initialization_method": "orthogonal_",
       "lr": 0.0005,
@@ -63,19 +63,19 @@
       "seed_specify": true
     },
     "train": {
-      "episode_length": 100,
+      "episode_length": 300,
       "eval_interval": 10,
       "log_interval": 1,
       "model_dir": null,
       "n_rollout_threads": 1,
-      "num_env_steps": 1000,
+      "num_env_steps": 20000,
       "use_linear_lr_decay": false,
       "use_proper_time_limits": true,
       "use_valuenorm": true
     }
   },
   "env_args": {
-    "episode_length": 100,
+    "episode_length": 300,
     "n_households": 10,
     "seed": 2,
     "state_type": "EP",

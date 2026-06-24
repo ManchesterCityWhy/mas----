@@ -293,7 +293,7 @@ Redistributive tax 的财富 Gini 最低，为 0.439，但福利下降到 257.54
 \FloatBarrier
 
 \subsection{HARL-HAA2C 轻量复现}
-根据课题算法设计要求，本文额外将 TaxAI 环境以运行时 wrapper 的方式接入 HARL，并复现 HAA2C baseline。该实验代码集中在 \texttt{ha\_baseline/}，不使用本文前述增强政府观测或 Gini 响应税制，只使用原始 TaxAI \texttt{gdp\_gini} 任务。为了控制 CPU 时间，训练采用 $N=10$、episode length 100、hidden size 64、seed=2、1000 environment steps；评估使用同一 seed 下 2 个 episode。该设置用于证明 HARL-HAA2C 训练、保存模型、加载评估和导出指标流程完整，不声称复现论文完整长训性能。
+根据课题算法设计要求，本文额外将 TaxAI 环境以运行时 wrapper 的方式接入 HARL，并复现 HAA2C baseline。该实验代码集中在 \texttt{ha\_baseline/}，不使用本文前述增强政府观测或 Gini 响应税制，只使用原始 TaxAI \texttt{gdp\_gini} 任务。为了控制 CPU 时间，训练采用 $N=10$、episode length 300、hidden size 128、seed=2、20000 environment steps；评估使用同一 seed 下 5 个 episode。该设置用于证明 HARL-HAA2C 训练、保存模型、加载评估和导出指标流程完整；由于评估中平均只运行 1 年，本文不声称复现论文完整长训性能。
 
 \begin{figure}[t]
   \centering
@@ -308,7 +308,7 @@ Redistributive tax 的财富 Gini 最低，为 0.439，但福利下降到 257.54
 \toprule
 Method & Years & Welfare & GDP & Wealth Gini & Income Gini \\
 \midrule
-HARL-HAA2C quick & 100.0 & 99.33 & $2.41\times10^6$ & 0.384 & 0.393 \\
+HARL-HAA2C quick & 1.0 & 0.99 & $6.50\times10^7$ & 0.694 & 0.216 \\
 \bottomrule
 \end{tabular}
 \end{table}
