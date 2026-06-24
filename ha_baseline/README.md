@@ -9,8 +9,9 @@ Default quick setting:
 - algorithm: `haa2c`
 - task: `gdp_gini`
 - households: `10`
-- episode length: `300`
-- training steps: `20000`
+- training episode length: `300`
+- evaluation episode length: `100`
+- training steps: `3000`
 - hidden size: `128`
 - eval episodes: `5`
 - device: CPU

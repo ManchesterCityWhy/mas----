@@ -68,7 +68,7 @@
       "log_interval": 1,
       "model_dir": null,
       "n_rollout_threads": 1,
-      "num_env_steps": 20000,
+      "num_env_steps": 3000,
       "use_linear_lr_decay": false,
       "use_proper_time_limits": true,
       "use_valuenorm": true
