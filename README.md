@@ -48,7 +48,7 @@ The report uses the ICML 2022 LaTeX style files vendored under `report/`, so `bu
 - Training models: `external/TaxAI/agents/models/` and `models/`.
 - Result CSV files: `results/`.
 - Report figures: `report/figures/`.
-- HARL-HAA2C quick baseline: implementation in `ha_baseline/`, checkpoint under `models/harl_haa2c_taxai/run_quick/`, metrics in `results/harl_haa2c_metrics.csv`, and curve data in `results/harl_haa2c_training_curves.csv`.
+- HARL-HATRPO stable baseline: implementation in `ha_baseline/`, checkpoint under `models/harl_haa2c_taxai/run_quick/`, metrics in `results/harl_hatrpo_metrics.csv`, and curve data in `results/harl_hatrpo_training_curves.csv`.
 - Report source: `report/taxai_optimal_tax_report.tex`.
 - Demo script/video: `demo/demo_recording_script.md`, `demo/demo_recording.mp4`. `scripts/run_demo_walkthrough.sh` is a quick no-retraining terminal walkthrough for recording or checking the demo evidence; its latest transcript is saved as `demo/demo_walkthrough_transcript.txt`.
 - Submission package: `output/2400013183+陈誉健.zip`.
@@ -61,7 +61,7 @@ The report uses the ICML 2022 LaTeX style files vendored under `report/`, so `bu
 
 - `external/TaxAI/` is the upstream simulator and algorithms. The added `cfg/fast.yaml` is a CPU quick-run config for this assignment.
 - The bundled TaxAI source is based on upstream commit `04e7cb17071d942366eb0cad4fb4ba57d02bf612`; `.git` is excluded from the zip, so the commit is recorded in `results/taxai_version.txt`.
-- `external/HARL/` is the upstream HARL source used by the quick HAA2C baseline. It is not modified for the TaxAI wrapper; the commit is recorded in `results/harl_version.txt`.
+- `external/HARL/` is the upstream HARL source used by the HATRPO stable baseline. It is not modified for the TaxAI wrapper; the commit is recorded in `results/harl_version.txt`.
 - `taxai_ext/` contains local extensions: enhanced government observations, fixed-policy evaluation, saved MADDPG evaluation, CSV summaries, and plotting.
-- `ha_baseline/` contains the local HARL-HAA2C TaxAI wrapper, runtime HARL integration patch, training/evaluation/summarization entry point, and a short README for this lightweight baseline.
+- `ha_baseline/` contains the local HARL-HATRPO TaxAI wrapper, runtime HARL integration patch, training/evaluation/summarization entry point, and a short README for this lightweight baseline.
 - `scripts/` contains reproducible shell entry points for smoke testing, training, evaluation, plotting, and report building.

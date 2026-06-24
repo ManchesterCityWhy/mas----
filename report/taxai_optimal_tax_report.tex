@@ -292,23 +292,23 @@ Redistributive tax 的财富 Gini 最低，为 0.439，但福利下降到 257.54
 
 \FloatBarrier
 
-\subsection{HARL-HAA2C 轻量复现}
-根据课题算法设计要求，本文额外将 TaxAI 环境以运行时 wrapper 的方式接入 HARL，并复现 HAA2C baseline。该实验代码集中在 \texttt{ha\_baseline/}，不使用本文前述增强政府观测或 Gini 响应税制，只使用原始 TaxAI \texttt{gdp\_gini} 任务。为了控制 CPU 时间，训练采用 $N=10$、training episode length 300、hidden size 128、seed=2、3000 environment steps；评估采用同一 seed 下 5 个 episode，evaluation episode length 100。参数扫描显示，继续训练到 6000--20000 steps 或直接在 300 年评估下容易出现早停，因此本文选择轻量评估中更稳定的 3000-step checkpoint。该设置用于证明 HARL-HAA2C 训练、保存模型、加载评估和导出指标流程完整，不声称复现论文完整长训性能。
+\subsection{HARL-HATRPO 稳定化复现}
+根据课题算法设计要求，本文额外将 TaxAI 环境以运行时 wrapper 的方式接入 HARL。由于轻量 HAA2C/A2C 在 TaxAI 上容易出现 final checkpoint 早停，本文进一步使用 HARL 中的 HATRPO trust-region 更新，并在 TaxAI-HARL wrapper 内加入观测 log 压缩、动作边界、动作平滑、reward scaling、early termination penalty 与温和 GDP bonus。训练采用 $N=10$、episode length 300、hidden size 128、seed=2、72000 environment steps；评估使用同一 seed 下 5 个 episode。该设置显著改善早停问题并提高 GDP，但由于加入稳定化环境处理，不声称是未修改 TaxAI 环境上的纯论文 baseline。
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{harl_haa2c_training_curves.png}
-  \caption{HARL-HAA2C quick baseline 的评估 reward 曲线。}
+  \includegraphics[width=\linewidth]{harl_hatrpo_training_curves.png}
+  \caption{HARL-HATRPO stable baseline 的评估 reward 曲线。}
 \end{figure}
 
 \begin{table}[t]
 \centering
-\caption{HARL-HAA2C quick baseline 评估结果。}
+\caption{HARL-HATRPO stable baseline 评估结果。}
 \begin{tabular}{lccccc}
 \toprule
 Method & Years & Welfare & GDP & Wealth Gini & Income Gini \\
 \midrule
-HARL-HAA2C quick & 80.2 & 79.76 & $3.74\times10^6$ & 0.477 & 0.408 \\
+HARL-HATRPO stable & 300.0 & 295.08 & $2.51\times10^6$ & 0.422 & 0.436 \\
 \bottomrule
 \end{tabular}
 \end{table}

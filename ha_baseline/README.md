@@ -1,17 +1,17 @@
-# HARL-HAA2C TaxAI baseline
+# HARL-HATRPO TaxAI baseline
 
-This folder contains the lightweight HARL-HAA2C reproduction added for the
+This folder contains the lightweight HARL-HATRPO reproduction added for the
 TaxAI optimal-tax assignment. It is intentionally separate from `taxai_ext/`,
 which contains the earlier MADDPG and enhanced-observation experiments.
 
 Default quick setting:
 
-- algorithm: `haa2c`
+- algorithm: `hatrpo`
 - task: `gdp_gini`
 - households: `10`
 - training episode length: `300`
-- evaluation episode length: `100`
-- training steps: `3000`
+- evaluation episode length: `300`
+- training steps: `72000`
 - hidden size: `128`
 - eval episodes: `5`
 - device: CPU
@@ -28,6 +28,8 @@ Commands:
 Outputs:
 
 - `models/harl_haa2c_taxai/run_quick/`
-- `results/harl_haa2c_metrics.csv`
-- `results/harl_haa2c_training_curves.csv`
-- `report/figures/harl_haa2c_training_curves.png`
+- `results/harl_hatrpo_metrics.csv`
+- `results/harl_hatrpo_training_curves.csv`
+- `report/figures/harl_hatrpo_training_curves.png`
+
+Notes: this run uses a stable TaxAI wrapper with log-compressed observations, bounded/smoothed actions, reward scaling, GDP bonus shaping, and HATRPO trust-region updates. It is no longer a pure unmodified TaxAI baseline.

@@ -1,0 +1,2 @@
+method,env_variant,policy,task,years,gov_reward,average_social_welfare,per_capita_gdp,wealth_gini,income_gini,seed,episode,step,GDP,welfare,Gini
+HARL-HATRPO stable,harl_taxai_stable_wrapper,harl_hatrpo_model,gdp_gini,300.0,-58.811124915083646,295.08306965910447,2505951.702567662,0.42203016985613095,0.4364379805845324,2,mean_5,300.0,2505951.702567662,295.08306965910447,0.42203016985613095
