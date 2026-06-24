@@ -1,0 +1,4 @@
+upstream_repository=https://github.com/PKU-MARL/HARL
+upstream_commit=b1af98b0dbab72a2eee9d160751cd09aedbb8ce2
+local_additions=ha_baseline runtime TaxAI wrapper and quick HAA2C scripts
+packaging_note=.git is excluded from the submission zip; this file records the HARL source commit used by the quick HAA2C baseline.
