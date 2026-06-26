@@ -32,9 +32,10 @@ mkdir -p "$STAGING/results" "$STAGING/reproducibility"
 cp results/*.csv results/*.txt "$STAGING/results/"
 cp results/environment.txt results/commands.txt results/taxai_version.txt requirements-repro.txt "$STAGING/reproducibility/"
 
-mkdir -p "$STAGING/scripts" "$STAGING/taxai_ext"
+mkdir -p "$STAGING/scripts" "$STAGING/taxai_ext" "$STAGING/ha_baseline"
 cp scripts/*.sh "$STAGING/scripts/"
 cp taxai_ext/*.py "$STAGING/taxai_ext/"
+cp ha_baseline/*.py ha_baseline/*.md "$STAGING/ha_baseline/"
 
 if [ -d models ]; then
   mkdir -p "$STAGING/models"
@@ -48,6 +49,14 @@ rsync -a \
   --exclude='*.pyc' \
   --exclude='wandb' \
   external/TaxAI "$STAGING/external/"
+
+rsync -a \
+  --exclude='.git' \
+  --exclude='__pycache__' \
+  --exclude='*.pyc' \
+  --exclude='results' \
+  --exclude='wandb' \
+  external/HARL "$STAGING/external/"
 
 PACKAGE_NAME="$PACKAGE_NAME" ZIP_PATH="$ZIP_PATH" STAGING_ROOT="$ROOT/output/submission_package" "$PYTHON" - <<'PY'
 import os

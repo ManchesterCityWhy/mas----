@@ -55,16 +55,20 @@ required = existing(
         "results/policy_step_metrics.csv",
         "results/maddpg_metrics.csv",
         "results/enhanced_maddpg_metrics.csv",
+        "results/harl_haa2c_metrics.csv",
+        "results/harl_haa2c_training_curves.csv",
         "results/training_curves.csv",
         "results/environment.txt",
         "results/commands.txt",
         "results/taxai_version.txt",
+        "results/harl_version.txt",
     ]
 )
 
 figures = sorted((ROOT / "report" / "figures").glob("*.png"))
 scripts = sorted((ROOT / "scripts").glob("*.sh"))
 taxai_ext = sorted((ROOT / "taxai_ext").glob("*.py"))
+harl_baseline = sorted((ROOT / "ha_baseline").glob("*"))
 models = sorted((ROOT / "models").glob("**/*.pt")) + sorted((ROOT / "external" / "TaxAI" / "agents" / "models").glob("**/*.pt"))
 
 pdf_summary = "unavailable"
@@ -114,6 +118,9 @@ lines.extend(line_for(path) for path in scripts)
 lines.append("")
 lines.append("## Local Python modules")
 lines.extend(line_for(path) for path in taxai_ext)
+lines.append("")
+lines.append("## HARL-HAA2C baseline")
+lines.extend(line_for(path) for path in harl_baseline if path.is_file())
 lines.append("")
 lines.append("## Model checkpoints")
 lines.extend(line_for(path) for path in models)

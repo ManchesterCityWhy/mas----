@@ -1,0 +1,6 @@
+﻿#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+PYTHONWARNINGS=ignore "${PYTHON:-python}" -m ha_baseline.harl_haa2c summarize

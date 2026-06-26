@@ -61,3 +61,8 @@ external/TaxAI/.git/
 external/TaxAI/**/__pycache__/
 external/TaxAI/**/*.pyc
 external/TaxAI/wandb/
+external/HARL/.git/
+external/HARL/**/__pycache__/
+external/HARL/**/*.pyc
+external/HARL/results/
+external/HARL/wandb/
