@@ -1,0 +1,107 @@
+
+========== Task ==========
+Selected coursework topic: TaxAI optimal tax design.
+Focus: large-scale households and heterogeneous government-household Stackelberg structure.
+
+========== Advanced Stackelberg Assets ==========
+stackelberg/README.md
+stackelberg/__init__.py
+stackelberg/cem300_stackelberg_method.md
+stackelberg/deep_rl_stackelberg.py
+stackelberg/deep_rl_stackelberg_method.md
+stackelberg/grouped_cem_stackelberg.py
+stackelberg/grouped_stackelberg.py
+stackelberg/models/deep_rl_stackelberg_10000/best_deep_rl_policy.pt
+stackelberg/models/deep_rl_stackelberg_10000/final_deep_rl_policy.pt
+stackelberg/models/deep_rl_stackelberg_10000/latest_training_state.pt
+stackelberg/models/deep_rl_stackelberg_10000/run_metadata.json
+stackelberg/models/grouped_stackelberg_cem300_10000/best_policy.json
+stackelberg/results/cem/grouped_stackelberg_group_metrics_cem300_10000.csv
+stackelberg/results/cem/grouped_stackelberg_metrics_cem300_10000.csv
+stackelberg/results/cem/grouped_stackelberg_step_metrics_cem300_10000.csv
+stackelberg/results/cem/grouped_stackelberg_training_cem300_10000.csv
+stackelberg/results/deep_rl/deep_rl_stackelberg_group_metrics_10000.csv
+stackelberg/results/deep_rl/deep_rl_stackelberg_metrics_10000.csv
+stackelberg/results/deep_rl/deep_rl_stackelberg_step_metrics_10000.csv
+stackelberg/results/deep_rl/deep_rl_stackelberg_training_curves_10000.csv
+
+========== Summarize Results ==========
+wrote /Users/why/Desktop/MAS/mas-----main/results/advanced_stackelberg_metrics.csv (2 rows)
+wrote /Users/why/Desktop/MAS/mas-----main/results/baseline_reproduction_metrics.csv (8 rows)
+wrote /Users/why/Desktop/MAS/mas-----main/results/baseline_vs_innovation_metrics.csv (10 rows)
+baseline | low_tax_growth: N=10, years=300.0, GDP=618,324, wealth_gini=0.486, gdp_target_met=False, welfare_target_met=not_comparable
+baseline | gini_responsive_tax: N=10, years=300.0, GDP=682,597, wealth_gini=0.457, gdp_target_met=False, welfare_target_met=not_comparable
+baseline | balanced_tax: N=10, years=300.0, GDP=700,790, wealth_gini=0.455, gdp_target_met=False, welfare_target_met=not_comparable
+baseline | redistributive_tax: N=10, years=300.0, GDP=694,275, wealth_gini=0.439, gdp_target_met=False, welfare_target_met=not_comparable
+baseline | free_market: N=10, years=22.58333333333333, GDP=1,287,979, wealth_gini=0.451, gdp_target_met=False, welfare_target_met=not_comparable
+baseline | maddpg_model: N=10, years=293.9166666666667, GDP=477,570, wealth_gini=0.532, gdp_target_met=False, welfare_target_met=not_comparable
+baseline | enhanced_maddpg_model: N=10, years=50.833333333333336, GDP=922,962, wealth_gini=0.500, gdp_target_met=False, welfare_target_met=not_comparable
+baseline | harl_hatrpo_model: N=10, years=300.0, GDP=2,505,952, wealth_gini=0.422, gdp_target_met=False, welfare_target_met=not_comparable
+innovation | cem_grouped_stackelberg: N=10000, years=300, GDP=23,745,564, wealth_gini=0.494, gdp_target_met=True, welfare_target_met=True
+innovation | deep_rl_alpha_1: N=10000, years=100, GDP=8,142,086, wealth_gini=0.506, gdp_target_met=False, welfare_target_met=True
+
+========== Build Figures And Draft Report ==========
+wrote /Users/why/Desktop/MAS/mas-----main/report/figures/baseline_vs_innovation.png
+wrote /Users/why/Desktop/MAS/mas-----main/report/figures/advanced_stackelberg_summary.png
+wrote /Users/why/Desktop/MAS/mas-----main/report/figures/stackelberg_gdp_gini_trajectory.png
+wrote /Users/why/Desktop/MAS/mas-----main/report/figures/stackelberg_cem_training_frontier.png
+wrote /Users/why/Desktop/MAS/mas-----main/report/figures/stackelberg_group_outcomes.png
+wrote /Users/why/Desktop/MAS/mas-----main/report/advanced_stackelberg_report_source.md
+wrote /Users/why/Desktop/MAS/mas-----main/output/advanced_stackelberg_report.pdf (8 pages)
+wrote /Users/why/Desktop/MAS/mas-----main/output/advanced_stackelberg_submission.zip (81 files)
+-rw-r--r--@ 1 why  staff    14M Jun 27 15:29 output/advanced_stackelberg_report.pdf
+-rw-r--r--@ 1 why  staff   3.1M Jun 27 15:29 output/advanced_stackelberg_submission.zip
+-rw-r--r--@ 1 why  staff    26K Jun 27 15:29 report/figures/advanced_stackelberg_summary.png
+-rw-r--r--@ 1 why  staff    35K Jun 27 15:29 report/figures/baseline_vs_innovation.png
+-rw-r--r--@ 1 why  staff    23K Jun 27 15:29 report/figures/stackelberg_cem_training_frontier.png
+-rw-r--r--@ 1 why  staff    32K Jun 27 15:29 report/figures/stackelberg_gdp_gini_trajectory.png
+-rw-r--r--@ 1 why  staff    25K Jun 27 15:29 report/figures/stackelberg_group_outcomes.png
+-rw-r--r--@ 1 why  staff   916B Jun 27 15:29 results/advanced_stackelberg_metrics.csv
+-rw-r--r--@ 1 why  staff   1.6K Jun 27 15:29 results/baseline_reproduction_metrics.csv
+-rw-r--r--@ 1 why  staff   2.2K Jun 27 15:29 results/baseline_vs_innovation_metrics.csv
+
+========== Verify Advanced Evidence Chain ==========
+OK results/baseline_reproduction_metrics.csv
+OK results/baseline_vs_innovation_metrics.csv
+OK report/figures/baseline_vs_innovation.png
+OK BASELINE_REPRODUCTION.md
+OK baseline reproduction metrics
+VERIFY_BASELINE_REPRODUCTION_PASSED
+OK COURSEWORK_STATUS.md
+OK BASELINE_REPRODUCTION.md
+OK demo/advanced_demo_walkthrough_transcript.txt
+OK external/TaxAI/cfg/fast.yaml
+OK stackelberg/grouped_stackelberg.py
+OK results/baseline_reproduction_metrics.csv
+OK results/baseline_vs_innovation_metrics.csv
+OK report/figures/baseline_vs_innovation.png
+OK report/advanced_stackelberg_report_source.md
+OK report/taxai_optimal_tax_report.tex
+OK report/taxai_optimal_tax_report.bib
+OK report/icml2022.sty
+OK report/icml2022.bst
+OK report/fancyhdr.sty
+OK report/algorithm.sty
+OK report/algorithmic.sty
+OK report/figures/advanced_stackelberg_summary.png
+OK report/figures/stackelberg_gdp_gini_trajectory.png
+OK report/figures/stackelberg_cem_training_frontier.png
+OK report/figures/stackelberg_group_outcomes.png
+OK output/advanced_stackelberg_report.pdf
+OK stackelberg/models/grouped_stackelberg_cem300_10000/best_policy.json
+OK stackelberg/models/deep_rl_stackelberg_10000/final_deep_rl_policy.pt
+OK stackelberg/results/cem/grouped_stackelberg_metrics_cem300_10000.csv
+OK CEM 10000-household 300-year targets
+OK stackelberg/results/deep_rl/deep_rl_stackelberg_metrics_10000.csv
+OK deep RL 10000-household stability and deep-only evaluation
+OK results/advanced_stackelberg_metrics.csv
+OK advanced Stackelberg summary table
+OK output/advanced_stackelberg_submission.zip
+OK advanced submission package
+VERIFY_ADVANCED_ASSETS_PASSED
+
+========== Remaining Final Submission Work ==========
+Current package status:
+1. Baseline reproduction evidence, advanced results, figures, report source, report PDF, transcript, and model files are packaged.
+2. The final named zip can be rebuilt with PACKAGE_NAME="2400013183+陈誉健" ./scripts/finalize_advanced_submission.sh.
+3. The only manual submission asset still worth adding is a real screen-recorded MP4 demo based on this walkthrough.

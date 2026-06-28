@@ -327,6 +327,18 @@ def ensure_dirs():
     MODEL_ROOT.mkdir(parents=True, exist_ok=True)
 
 
+def _curve_path(path: Path | None = None) -> Path:
+    return path or (RESULTS_DIR / f"{POLICY_NAME}_training_curves.csv")
+
+
+def _metrics_path(path: Path | None = None) -> Path:
+    return path or (RESULTS_DIR / f"{POLICY_NAME}_metrics.csv")
+
+
+def _figure_path(path: Path | None = None) -> Path:
+    return path or (FIGURES_DIR / f"{POLICY_NAME}_training_curves.png")
+
+
 def set_global_seed(seed: int):
     random.seed(seed)
     np.random.seed(seed)
@@ -379,10 +391,20 @@ def _base_configs(args):
     algo_args["model"]["std_y_coef"] = args.std_y_coef
     algo_args["algo"]["critic_epoch"] = args.critic_epoch
     algo_args["algo"]["critic_num_mini_batch"] = 1
-    algo_args["algo"]["kl_threshold"] = args.kl_threshold
-    algo_args["algo"]["ls_step"] = args.ls_step
-    algo_args["algo"]["accept_ratio"] = args.accept_ratio
-    algo_args["algo"]["backtrack_coeff"] = args.backtrack_coeff
+    if "ppo_epoch" in algo_args["algo"]:
+        algo_args["algo"]["ppo_epoch"] = args.ppo_epoch
+    if "actor_num_mini_batch" in algo_args["algo"]:
+        algo_args["algo"]["actor_num_mini_batch"] = 1
+    if "entropy_coef" in algo_args["algo"]:
+        algo_args["algo"]["entropy_coef"] = args.entropy_coef
+    if "kl_threshold" in algo_args["algo"]:
+        algo_args["algo"]["kl_threshold"] = args.kl_threshold
+    if "ls_step" in algo_args["algo"]:
+        algo_args["algo"]["ls_step"] = args.ls_step
+    if "accept_ratio" in algo_args["algo"]:
+        algo_args["algo"]["accept_ratio"] = args.accept_ratio
+    if "backtrack_coeff" in algo_args["algo"]:
+        algo_args["algo"]["backtrack_coeff"] = args.backtrack_coeff
     algo_args["logger"]["log_dir"] = str(HARL_LOG_ROOT)
     return algo_args, env_args
 
@@ -406,19 +428,19 @@ def _write_json(path: Path, payload: dict):
     path.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
 
 
-def _copy_checkpoint(run_dir: Path, save_dir: Path, config: dict):
-    RUN_DIR.mkdir(parents=True, exist_ok=True)
+def _copy_checkpoint(target_dir: Path, run_dir: Path, save_dir: Path, config: dict):
+    target_dir.mkdir(parents=True, exist_ok=True)
     for path in save_dir.glob("*.pt"):
-        shutil.copy2(path, RUN_DIR / path.name)
-    _write_json(RUN_DIR / "model_config.json", config)
-    _write_json(RUN_DIR / "run_info.json", {"source_run_dir": str(run_dir), "source_model_dir": str(save_dir)})
+        shutil.copy2(path, target_dir / path.name)
+    _write_json(target_dir / "model_config.json", config)
+    _write_json(target_dir / "run_info.json", {"source_run_dir": str(run_dir), "source_model_dir": str(save_dir)})
 
 
 def train(args):
     ensure_dirs()
     set_global_seed(args.seed)
     algo_args, env_args = _base_configs(args)
-    main_args = {"algo": ALGO, "env": "taxai", "exp_name": "run_quick"}
+    main_args = {"algo": ALGO, "env": "taxai", "exp_name": args.exp_name}
     runner = RUNNER_REGISTRY[ALGO](main_args, algo_args, env_args)
     try:
         runner.run()
@@ -428,19 +450,23 @@ def train(args):
     finally:
         runner.close()
     config = {"main_args": main_args, "algo_args": algo_args, "env_args": env_args}
-    _copy_checkpoint(run_dir, save_dir, config)
+    _copy_checkpoint(args.model_dir, run_dir, save_dir, config)
     progress = run_dir / "progress.txt"
     rows = []
     if progress.exists():
         for line in progress.read_text(encoding="utf-8").splitlines():
             parts = [p.strip() for p in line.split(",") if p.strip()]
             if len(parts) >= 2:
-                rows.append({"algorithm": "harl_hatrpo", "task": args.task, "steps": float(parts[0]), "eval_average_episode_reward": float(parts[1])})
+                rows.append({"algorithm": f"harl_{ALGO}", "task": args.task, "steps": float(parts[0]), "eval_average_episode_reward": float(parts[1])})
     if rows:
         curve = pd.DataFrame(rows)
-        curve.to_csv(RESULTS_DIR / "harl_haa2c_training_curves.csv", index=False)
-        curve.to_csv(RESULTS_DIR / "harl_hatrpo_training_curves.csv", index=False)
-    print(f"wrote checkpoint files under {RUN_DIR}")
+        curve_path = _curve_path(args.curve_output)
+        curve_path.parent.mkdir(parents=True, exist_ok=True)
+        curve.to_csv(curve_path, index=False)
+        if POLICY_NAME == "harl_hatrpo_model" and args.curve_output is None:
+            curve.to_csv(RESULTS_DIR / "harl_haa2c_training_curves.csv", index=False)
+            curve.to_csv(RESULTS_DIR / "harl_hatrpo_training_curves.csv", index=False)
+    print(f"wrote checkpoint files under {args.model_dir}")
 
 
 def _load_actors(model_dir: Path, env: TaxAIEnv, config: dict):
@@ -529,29 +555,36 @@ def evaluate(args):
     summary["GDP"] = summary["per_capita_gdp"]
     summary["welfare"] = summary["average_social_welfare"]
     summary["Gini"] = summary["wealth_gini"]
-    summary.to_csv(RESULTS_DIR / "harl_haa2c_metrics.csv", index=False)
-    summary.to_csv(RESULTS_DIR / "harl_hatrpo_metrics.csv", index=False)
+    metrics_path = _metrics_path(args.metrics_output)
+    metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    summary.to_csv(metrics_path, index=False)
+    if POLICY_NAME == "harl_hatrpo_model" and args.metrics_output is None:
+        summary.to_csv(RESULTS_DIR / "harl_haa2c_metrics.csv", index=False)
+        summary.to_csv(RESULTS_DIR / "harl_hatrpo_metrics.csv", index=False)
     final_path = RESULTS_DIR / "final_metrics.csv"
     if final_path.exists():
         final_df = pd.read_csv(final_path)
         final_df = final_df[~final_df["policy"].isin(["harl_haa2c_model", POLICY_NAME])]
         pd.concat([final_df, summary], ignore_index=True, sort=False).to_csv(final_path, index=False)
-    print(f"wrote {RESULTS_DIR / 'harl_hatrpo_metrics.csv'}")
+    print(f"wrote {metrics_path}")
 
 
 def summarize(_args):
     ensure_dirs()
-    curve_path = RESULTS_DIR / "harl_haa2c_training_curves.csv"
+    curve_path = _curve_path(_args.curve_output)
     if curve_path.exists():
         curve = pd.read_csv(curve_path)
         fig, ax = plt.subplots(figsize=(5.5, 3.2))
         ax.plot(curve["steps"], curve["eval_average_episode_reward"], marker="o")
-        ax.set_title("HARL-HATRPO stable-wrapper evaluation reward")
+        ax.set_title(f"HARL-{ALGO.upper()} stable-wrapper evaluation reward")
         ax.set_xlabel("Training steps")
         ax.set_ylabel("Eval average episode reward")
         ax.grid(alpha=0.25)
         fig.tight_layout()
-        for out in [FIGURES_DIR / "harl_haa2c_training_curves.png", FIGURES_DIR / "harl_hatrpo_training_curves.png"]:
+        outputs = [_figure_path(_args.figure_output)]
+        if POLICY_NAME == "harl_hatrpo_model" and _args.figure_output is None:
+            outputs.extend([FIGURES_DIR / "harl_haa2c_training_curves.png", FIGURES_DIR / "harl_hatrpo_training_curves.png"])
+        for out in outputs:
             fig.savefig(out)
             print(f"wrote {out}")
         plt.close(fig)
@@ -570,6 +603,8 @@ def build_parser():
         p.add_argument("--num-env-steps", type=int, default=72000)
         p.add_argument("--eval-interval", type=int, default=5)
         p.add_argument("--critic-epoch", type=int, default=5)
+        p.add_argument("--ppo-epoch", type=int, default=5)
+        p.add_argument("--entropy-coef", type=float, default=0.01)
         p.add_argument("--critic-lr", type=float, default=3e-4)
         p.add_argument("--kl-threshold", type=float, default=0.005)
         p.add_argument("--ls-step", type=int, default=10)
@@ -596,6 +631,10 @@ def build_parser():
         p.add_argument("--disable-safety", action="store_true")
         p.add_argument("--episodes", type=int, default=5)
         p.add_argument("--model-dir", type=Path, default=RUN_DIR)
+        p.add_argument("--exp-name", default="run_quick")
+        p.add_argument("--curve-output", type=Path, default=None)
+        p.add_argument("--metrics-output", type=Path, default=None)
+        p.add_argument("--figure-output", type=Path, default=None)
     return parser
 
 

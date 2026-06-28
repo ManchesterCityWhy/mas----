@@ -1,0 +1,4 @@
+method,policy,task,years,per_capita_gdp,average_social_welfare,wealth_gini,income_gini,source_file
+HARL-MAPPO reproduction,harl_mappo_model,social_welfare,300.0,1782429.193187558,293.832823136558,0.4940173342024807,0.5124174092009623,harl_mappo_model_metrics_n100_social_welfare.csv
+MADDPG paper-aligned reproduction,maddpg_n100_gdp,gdp,1.0,3851913.3962647226,0.9787605223699152,0.7610131704889154,0.2687401272785755,maddpg_metrics_n100_gdp.csv
+MADDPG N100 stabilized action eval,maddpg_n100_gdp_stabilized,gdp,296.1666666666667,1932260.902823556,285.78740762767256,0.4525775291733657,0.6477802563110352,maddpg_metrics_n100_gdp_stabilized.csv

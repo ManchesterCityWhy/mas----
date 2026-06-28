@@ -1,0 +1,110 @@
+{
+    "algo_args":	{
+        "algo":	{
+            "accept_ratio":	0.5,
+            "action_aggregation":	"prod",
+            "backtrack_coeff":	0.8,
+            "clip_param":	0.2,
+            "critic_epoch":	5,
+            "critic_num_mini_batch":	1,
+            "fixed_order":	false,
+            "gae_lambda":	0.95,
+            "gamma":	0.99,
+            "huber_delta":	10.0,
+            "kl_threshold":	0.005,
+            "ls_step":	10,
+            "max_grad_norm":	10.0,
+            "share_param":	false,
+            "use_clipped_value_loss":	true,
+            "use_gae":	true,
+            "use_huber_loss":	true,
+            "use_max_grad_norm":	true,
+            "use_policy_active_masks":	true,
+            "value_loss_coef":	1
+        },
+        "device":	{
+            "cuda":	false,
+            "cuda_deterministic":	true,
+            "torch_threads":	2
+        },
+        "eval":	{
+            "eval_episodes":	1,
+            "n_eval_rollout_threads":	1,
+            "use_eval":	true
+        },
+        "logger":	{
+            "log_dir":	"C:\\Users\\H1381\\Desktop\\mas-----main\\models\\harl_haa2c_taxai\\harl_runs"
+        },
+        "model":	{
+            "activation_func":	"relu",
+            "critic_lr":	0.0003,
+            "data_chunk_length":	10,
+            "gain":	0.01,
+            "hidden_sizes":	[
+                128,
+                128
+            ],
+            "initialization_method":	"orthogonal_",
+            "lr":	0.0005,
+            "opti_eps":	1e-05,
+            "recurrent_n":	1,
+            "std_x_coef":	0.6,
+            "std_y_coef":	0.3,
+            "use_feature_normalization":	true,
+            "use_naive_recurrent_policy":	false,
+            "use_recurrent_policy":	false,
+            "weight_decay":	0
+        },
+        "render":	{
+            "render_episodes":	10,
+            "use_render":	false
+        },
+        "seed":	{
+            "seed":	2,
+            "seed_specify":	true
+        },
+        "train":	{
+            "episode_length":	300,
+            "eval_interval":	5,
+            "log_interval":	1,
+            "model_dir":	null,
+            "n_rollout_threads":	1,
+            "num_env_steps":	12000,
+            "use_linear_lr_decay":	false,
+            "use_proper_time_limits":	true,
+            "use_valuenorm":	true
+        }
+    },
+    "env_args":	{
+        "action_smoothing":	0.6,
+        "episode_length":	300,
+        "gov_action_bias":	[
+            -0.35,
+            -0.2,
+            -0.45,
+            -0.2,
+            -0.5
+        ],
+        "gov_action_scale":	0.35,
+        "house_action_bias":	[
+            0.1,
+            0.0
+        ],
+        "house_action_scale":	0.45,
+        "n_households":	10,
+        "obs_clip":	20.0,
+        "reward_clip":	5.0,
+        "reward_scale":	0.1,
+        "safety_enabled":	true,
+        "seed":	2,
+        "state_type":	"EP",
+        "task":	"gdp_gini",
+        "taxai_config":	"default",
+        "terminal_penalty":	1.0
+    },
+    "main_args":	{
+        "algo":	"hatrpo",
+        "env":	"taxai",
+        "exp_name":	"run_quick"
+    }
+}

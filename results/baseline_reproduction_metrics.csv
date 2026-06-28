@@ -1,0 +1,10 @@
+method,env_variant,policy,task,n_households,years,average_social_welfare,per_capita_gdp,income_gini,wealth_gini,source
+Heuristic low_tax_growth,original,low_tax_growth,gdp_gini,10,300.0,287.17547174063884,618323.779991045,0.443274455012664,0.4855593658425181,archived results/final_metrics.csv
+Enhanced responsive policy,enhanced_obs,gini_responsive_tax,gdp_gini,10,300.0,279.4074367308304,682596.6858536555,0.4364702008643017,0.4568062107342855,archived results/final_metrics.csv
+Heuristic balanced_tax,original,balanced_tax,gdp_gini,10,300.0,276.68743418470973,700790.4024007353,0.4364194546405162,0.4546811508899249,archived results/final_metrics.csv
+Heuristic redistributive_tax,original,redistributive_tax,gdp_gini,10,300.0,257.54276973468785,694274.5047338129,0.4302702465692694,0.4389489737855512,archived results/final_metrics.csv
+Heuristic free_market,original,free_market,gdp_gini,10,22.58333333333333,22.352891430656783,1287979.2169720184,0.3412833062791125,0.4505179188593389,archived results/final_metrics.csv
+MADDPG learned policy,original,maddpg_model,gdp_gini,10,293.9166666666667,240.93361292928287,477570.12142994045,0.5548929380811566,0.5321573263817277,archived results/final_metrics.csv
+Enhanced-observation MADDPG,enhanced_obs,enhanced_maddpg_model,gdp_gini,10,50.833333333333336,45.39275289040688,922962.0648143088,0.3877686957489869,0.500370058569379,archived results/final_metrics.csv
+HARL-HATRPO stable,harl_taxai_stable_wrapper,harl_hatrpo_model,gdp_gini,10,300.0,295.08306965910447,2505951.702567662,0.4364379805845324,0.42203016985613095,archived results/final_metrics.csv
+HARL-MAPPO reproduction,harl_taxai_stable_wrapper,harl_mappo_model,gdp_gini,10,300.0,294.40462978733257,2574371.299589321,0.45253383857539903,0.44107759646983363,results/harl_mappo_model_metrics.csv

@@ -40,8 +40,12 @@ logs/
 
 # Generated coursework deliverables and build staging
 output/
+!output/
+!output/advanced_stackelberg_report.pdf
 tmp/
 *.zip
+!output/advanced_stackelberg_submission.zip
+!output/2400013183+陈誉健.zip
 *.tar
 *.tar.gz
 

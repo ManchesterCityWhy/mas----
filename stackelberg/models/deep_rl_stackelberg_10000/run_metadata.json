@@ -1,0 +1,58 @@
+{
+  "summary": {
+    "years": 100,
+    "completed": true,
+    "per_capita_gdp": 8142086.264996762,
+    "final_per_capita_gdp": 4939080.337757336,
+    "average_social_welfare": 143336.88345879273,
+    "paper_average_social_welfare": 143336.88345879273,
+    "sigmoid_welfare_sum": 99.35025226422172,
+    "wealth_gini": 0.5058611323315162,
+    "income_gini": 0.5037059350493325,
+    "tax_volatility": 0.0004921688232570887,
+    "mean_gov_reward": 0.0,
+    "method": "CEM-initialized grouped mean-field deep RL",
+    "env_variant": "deep_grouped_mean_field_stackelberg",
+    "policy": "deep_rl_alpha_1",
+    "task": "gdp_gini",
+    "seed": 29,
+    "n_households": 10000,
+    "alpha": 1.0,
+    "gdp_target": 10000000.0,
+    "welfare_target": 500.0,
+    "min_years": 100,
+    "gdp_target_met": false,
+    "welfare_target_met": true,
+    "years_target_met": true,
+    "welfare_formula": "mean_t sum_i [log(c_i_t) - h_i_t^3 / 3]"
+  },
+  "best_eval_summary": {
+    "years": 100.0,
+    "completed": true,
+    "per_capita_gdp": 7281345.580738324,
+    "final_per_capita_gdp": 4570308.016924543,
+    "average_social_welfare": 55681.605249108914,
+    "paper_average_social_welfare": 55681.605249108914,
+    "sigmoid_welfare_sum": 99.3026465226036,
+    "wealth_gini": 0.4953717801822434,
+    "income_gini": 0.4932110068329836,
+    "tax_volatility": 0.0005280801754755279,
+    "mean_gov_reward": 0.0,
+    "eval_seed_count": 3,
+    "update": 3
+  },
+  "cem_used_as": [
+    "warm_start",
+    "teacher_dataset",
+    "early_action_mixing"
+  ],
+  "final_evaluation": "alpha=1.0 deep policy only",
+  "outputs": {
+    "summary": "C:\\Users\\H1381\\Desktop\\mas-----main\\stackelberg\\results\\deep_rl_stackelberg_metrics_10000.csv",
+    "steps": "C:\\Users\\H1381\\Desktop\\mas-----main\\stackelberg\\results\\deep_rl_stackelberg_step_metrics_10000.csv",
+    "groups": "C:\\Users\\H1381\\Desktop\\mas-----main\\stackelberg\\results\\deep_rl_stackelberg_group_metrics_10000.csv",
+    "training": "C:\\Users\\H1381\\Desktop\\mas-----main\\stackelberg\\results\\deep_rl_stackelberg_training_curves_10000.csv",
+    "model_dir": "C:\\Users\\H1381\\Desktop\\mas-----main\\stackelberg\\models\\deep_rl_stackelberg_10000"
+  },
+  "welfare_formula": "W_paper = (1/T) sum_t sum_i [log(c_i,t) - h_i,t^3 / 3]"
+}

@@ -24,12 +24,36 @@ Then run:
 ./scripts/run_harl_haa2c_taxai.sh
 ./scripts/evaluate_harl_haa2c_taxai.sh
 ./scripts/summarize_harl_haa2c.sh
+./scripts/check_harl_mappo_taxai.sh
+MAPPO_STEPS=12000 ./scripts/run_harl_mappo_taxai.sh
+./scripts/evaluate_harl_mappo_taxai.sh
+./scripts/summarize_harl_mappo.sh
 ./scripts/build_report.sh
 ./scripts/create_demo_video.sh
 ./scripts/run_demo_walkthrough.sh
 ./scripts/make_submission_manifest.sh
 ./scripts/build_submission_package.sh
 ./scripts/verify_submission.sh
+```
+
+For the advanced large-N Stackelberg line, summarize and verify the checked-in
+research assets without retraining:
+
+```bash
+python3 scripts/summarize_stackelberg_results.py
+python3 scripts/summarize_baseline_reproduction.py
+python3 scripts/make_baseline_figures.py
+python3 scripts/make_comparison_analysis.py
+python3 scripts/make_stackelberg_figures.py
+python3 scripts/design_ablation_experiments.py
+python3 scripts/run_stackelberg_ablation_study.py
+python3 scripts/make_paper_reproduction_gap.py
+python3 scripts/build_advanced_report.py
+python3 scripts/build_advanced_package.py
+python3 scripts/verify_baseline_reproduction.py
+python3 scripts/verify_advanced_assets.py
+./scripts/run_advanced_walkthrough.sh
+PACKAGE_NAME="2400013183+陈誉健" ./scripts/finalize_advanced_submission.sh
 ```
 
 For the final named submission, inject the real identity fields and rebuild:
@@ -43,10 +67,40 @@ The local Python environment is `.venv`. The original TaxAI repository is under 
 `evaluate_all.sh` intentionally fails fast if the original or enhanced MADDPG `.pt` files are missing, so run the training scripts before evaluation on a fresh checkout. When multiple `external/TaxAI/agents/models/maddpg/10/run*` directories exist, it evaluates the latest complete run; set `MADDPG_MODEL_DIR=/path/to/runX` to override.
 The report uses the ICML 2022 LaTeX style files vendored under `report/`, so `build_report.sh` does not need a network download.
 
+For paper-aligned MAPPO/MADDPG supplements, use:
+
+```bash
+# N=100 MAPPO, default task=social_welfare, quick 20k-step run.
+./scripts/run_paper_mappo_n100.sh
+
+# N=100 MADDPG, default task=gdp, quick 12k-step run plus group metrics.
+./scripts/run_paper_maddpg_n100.sh
+```
+
+These are stronger reproduction entry points, but the checked-in MAPPO/MADDPG
+results should still be described as functional/basic reproductions unless the
+long N=100 multi-seed runs are actually completed.
+
 ## Outputs
 
 - Training models: `external/TaxAI/agents/models/` and `models/`.
 - Result CSV files: `results/`.
+- Baseline reproduction summary: `results/baseline_reproduction_metrics.csv`; baseline-vs-innovation comparison: `results/baseline_vs_innovation_metrics.csv`.
+- MAPPO reproduction: checkpoint under `models/harl_mappo_taxai/run_quick/`, metrics in `results/harl_mappo_model_metrics.csv`, and curve data in `results/harl_mappo_model_training_curves.csv`.
+- N=100 MAPPO/MADDPG quick reproduction: `results/n100_reproduction_metrics.csv`, `report/n100_reproduction_results.md`, and `report/figures/n100_mappo_maddpg_final_effects.png`.
+- Advanced Stackelberg summary: `results/advanced_stackelberg_metrics.csv`, generated from `stackelberg/results/cem/` and `stackelberg/results/deep_rl/`.
+- Advanced Stackelberg draft report: `output/advanced_stackelberg_report.pdf`.
+- Advanced Stackelberg report source: `report/advanced_stackelberg_report_source.md`.
+- ICML2022 LaTeX report source: `report/taxai_optimal_tax_report.tex`; template files are vendored under `report/` from `/Users/why/Desktop/MAS/icml2022`.
+- Advanced Stackelberg zip package: `output/advanced_stackelberg_submission.zip`.
+- Advanced Stackelberg figures: `report/figures/advanced_stackelberg_summary.png`, `report/figures/stackelberg_gdp_gini_trajectory.png`, `report/figures/stackelberg_cem_training_frontier.png`, and `report/figures/stackelberg_group_outcomes.png`.
+- Baseline comparison figure: `report/figures/baseline_vs_innovation.png`.
+- Final policy comparison figure: `report/figures/final_policy_effects.png`; training-curve comparison figure: `report/figures/training_curve_comparison.png`; MAPPO curve: `report/figures/harl_mappo_model_training_curves.png`.
+- Ablation plan: `results/ablation_experiment_plan.csv` and `report/ablation_experiment_design.md`.
+- Stackelberg/CEM ablation results: `results/stackelberg_ablation_summary.csv`, `results/stackelberg_ablation_episode_results.csv`, `report/stackelberg_ablation_results.md`, and `report/figures/stackelberg_ablation_results.png`.
+- Paper-level reproduction gap matrix: `results/paper_reproduction_gap_matrix.csv` and `report/paper_reproduction_gap_analysis.md`.
+- Advanced demo outline: `ADVANCED_DEMO_SCRIPT.md`; terminal walkthrough: `scripts/run_advanced_walkthrough.sh`.
+- Advanced demo transcript: `demo/advanced_demo_walkthrough_transcript.txt`.
 - Report figures: `report/figures/`.
 - HARL-HATRPO stable baseline: implementation in `ha_baseline/`, checkpoint under `models/harl_haa2c_taxai/run_quick/`, metrics in `results/harl_hatrpo_metrics.csv`, and curve data in `results/harl_hatrpo_training_curves.csv`.
 - Report source: `report/taxai_optimal_tax_report.tex`.
@@ -63,5 +117,10 @@ The report uses the ICML 2022 LaTeX style files vendored under `report/`, so `bu
 - The bundled TaxAI source is based on upstream commit `04e7cb17071d942366eb0cad4fb4ba57d02bf612`; `.git` is excluded from the zip, so the commit is recorded in `results/taxai_version.txt`.
 - `external/HARL/` is the upstream HARL source used by the HATRPO stable baseline. It is not modified for the TaxAI wrapper; the commit is recorded in `results/harl_version.txt`.
 - `taxai_ext/` contains local extensions: enhanced government observations, fixed-policy evaluation, saved MADDPG evaluation, CSV summaries, and plotting.
-- `ha_baseline/` contains the local HARL-HATRPO TaxAI wrapper, runtime HARL integration patch, training/evaluation/summarization entry point, and a short README for this lightweight baseline.
+- `ha_baseline/` contains the local HARL TaxAI wrapper for HATRPO and MAPPO, runtime HARL integration patch, training/evaluation/summarization entry points, and a short README for these lightweight baselines.
+- `scripts/run_paper_mappo_n100.sh` and `scripts/run_paper_maddpg_n100.sh` are paper-aligned N=100 reproduction entry points for extending the current evidence toward the original TaxAI paper settings.
+- `stackelberg/` contains the large-N grouped mean-field Stackelberg implementation, saved CEM/deep RL models, method notes, and checked-in result CSVs for the advanced coursework direction.
 - `scripts/` contains reproducible shell entry points for smoke testing, training, evaluation, plotting, and report building.
+
+See `COURSEWORK_STATUS.md` for the current task interpretation, completed work,
+measured effects, and remaining submission gaps.

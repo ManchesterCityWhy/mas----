@@ -1,0 +1,133 @@
+{
+  "algo_args": {
+    "algo": {
+      "action_aggregation": "prod",
+      "actor_num_mini_batch": 1,
+      "clip_param": 0.2,
+      "critic_epoch": 3,
+      "critic_num_mini_batch": 1,
+      "entropy_coef": 0.01,
+      "fixed_order": true,
+      "gae_lambda": 0.95,
+      "gamma": 0.99,
+      "huber_delta": 10.0,
+      "max_grad_norm": 10.0,
+      "ppo_epoch": 3,
+      "share_param": true,
+      "use_clipped_value_loss": true,
+      "use_gae": true,
+      "use_huber_loss": true,
+      "use_max_grad_norm": true,
+      "use_policy_active_masks": true,
+      "value_loss_coef": 1
+    },
+    "device": {
+      "cuda": false,
+      "cuda_deterministic": true,
+      "torch_threads": 2
+    },
+    "eval": {
+      "eval_episodes": 1,
+      "n_eval_rollout_threads": 1,
+      "use_eval": true
+    },
+    "logger": {
+      "log_dir": "/Users/why/Desktop/MAS/mas-----main/models/harl_mappo_taxai/harl_runs"
+    },
+    "model": {
+      "activation_func": "relu",
+      "critic_lr": 0.0003,
+      "data_chunk_length": 10,
+      "gain": 0.01,
+      "hidden_sizes": [
+        64,
+        64
+      ],
+      "initialization_method": "orthogonal_",
+      "lr": 0.0005,
+      "opti_eps": 1e-05,
+      "recurrent_n": 1,
+      "std_x_coef": 0.6,
+      "std_y_coef": 0.3,
+      "use_feature_normalization": true,
+      "use_naive_recurrent_policy": false,
+      "use_recurrent_policy": false,
+      "weight_decay": 0
+    },
+    "render": {
+      "render_episodes": 10,
+      "use_render": false
+    },
+    "seed": {
+      "seed": 2,
+      "seed_specify": true
+    },
+    "train": {
+      "episode_length": 100,
+      "eval_interval": 2,
+      "log_interval": 1,
+      "model_dir": null,
+      "n_rollout_threads": 1,
+      "num_env_steps": 20000,
+      "use_linear_lr_decay": false,
+      "use_proper_time_limits": true,
+      "use_valuenorm": true
+    }
+  },
+  "env_args": {
+    "action_smoothing": 0.75,
+    "episode_length": 100,
+    "gdp_bonus_scale": 0.35,
+    "gov_action_bias": [
+      -0.55,
+      -0.2,
+      -0.65,
+      -0.2,
+      -0.7
+    ],
+    "gov_action_max": [
+      0.2,
+      0.4,
+      0.2,
+      0.4,
+      -0.15
+    ],
+    "gov_action_min": [
+      -0.9,
+      -0.6,
+      -0.9,
+      -0.6,
+      -0.95
+    ],
+    "gov_action_scale": 0.25,
+    "house_action_bias": [
+      0.35,
+      0.35
+    ],
+    "house_action_max": [
+      0.85,
+      0.85
+    ],
+    "house_action_min": [
+      0.05,
+      0.1
+    ],
+    "house_action_scale": 0.25,
+    "household_gdp_bonus_share": 0.5,
+    "n_households": 100,
+    "obs_clip": 20.0,
+    "reward_clip": 5.0,
+    "reward_scale": 0.1,
+    "safety_enabled": true,
+    "seed": 2,
+    "state_type": "EP",
+    "task": "social_welfare",
+    "taxai_config": "default",
+    "terminal_penalty": 1.0
+  },
+  "main_args": {
+    "algo": "mappo",
+    "env": "taxai",
+    "exp_name": "run_n100_social_welfare"
+  }
+}

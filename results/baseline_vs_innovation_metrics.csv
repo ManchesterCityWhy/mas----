@@ -1,0 +1,12 @@
+category,method,policy,n_households,years,per_capita_gdp,final_per_capita_gdp,average_social_welfare,wealth_gini,income_gini,completed,gdp_target_met,welfare_target_met,source
+baseline,Heuristic low_tax_growth,low_tax_growth,10,300.0,618323.779991045,,287.17547174063884,0.4855593658425181,0.443274455012664,True,False,not_comparable,archived results/final_metrics.csv
+baseline,Enhanced responsive policy,gini_responsive_tax,10,300.0,682596.6858536555,,279.4074367308304,0.4568062107342855,0.4364702008643017,True,False,not_comparable,archived results/final_metrics.csv
+baseline,Heuristic balanced_tax,balanced_tax,10,300.0,700790.4024007353,,276.68743418470973,0.4546811508899249,0.4364194546405162,True,False,not_comparable,archived results/final_metrics.csv
+baseline,Heuristic redistributive_tax,redistributive_tax,10,300.0,694274.5047338129,,257.54276973468785,0.4389489737855512,0.4302702465692694,True,False,not_comparable,archived results/final_metrics.csv
+baseline,Heuristic free_market,free_market,10,22.58333333333333,1287979.2169720184,,22.352891430656783,0.4505179188593389,0.3412833062791125,False,False,not_comparable,archived results/final_metrics.csv
+baseline,MADDPG learned policy,maddpg_model,10,293.9166666666667,477570.12142994045,,240.93361292928287,0.5321573263817277,0.5548929380811566,False,False,not_comparable,archived results/final_metrics.csv
+baseline,Enhanced-observation MADDPG,enhanced_maddpg_model,10,50.833333333333336,922962.0648143088,,45.39275289040688,0.500370058569379,0.3877686957489869,False,False,not_comparable,archived results/final_metrics.csv
+baseline,HARL-HATRPO stable,harl_hatrpo_model,10,300.0,2505951.702567662,,295.08306965910447,0.42203016985613095,0.4364379805845324,True,False,not_comparable,archived results/final_metrics.csv
+baseline,HARL-MAPPO reproduction,harl_mappo_model,10,300.0,2574371.299589321,,294.40462978733257,0.44107759646983363,0.45253383857539903,True,False,not_comparable,results/harl_mappo_model_metrics.csv
+innovation,Grouped mean-field Stackelberg,cem_grouped_stackelberg,10000,300,23745563.92015848,25137932.988502342,39472428.51892199,0.4941059222196327,0.5159061889384369,True,True,True,stackelberg/results/cem/grouped_stackelberg_metrics_cem300_10000.csv
+innovation,CEM-initialized grouped mean-field deep RL,deep_rl_alpha_1,10000,100,8142086.264996762,4939080.337757336,143336.88345879273,0.5058611323315162,0.5037059350493325,True,False,True,stackelberg/results/deep_rl/deep_rl_stackelberg_metrics_10000.csv
