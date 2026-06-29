@@ -19,6 +19,8 @@ This repository currently contains two complementary lines of work:
 
 The advanced Stackelberg method compresses 10,000 households into grouped mean-field summaries, lets the government act as a major/leader policy over aggregate statistics, and lets households act as minor/follower policies conditioned on wealth, productivity, liquidity, and group identity.
 
+An additional macro-regulation layer now evaluates execution-time policy control on top of the grouped Stackelberg policy. It exposes countercyclical fiscal adjustment, debt/GDP sustainability control, automatic stabilizers, and a resource-feasibility shield as interpretable mechanisms.
+
 ## Completed work and effect
 
 The strongest completed result is the CEM grouped Stackelberg run:
@@ -49,6 +51,36 @@ The deep RL Stackelberg line is stable but not yet at the same performance level
 - `years_target_met`: True
 
 This means the current repository already has a credible answer to the assignment's large-N and Stackelberg innovation prompt. The CEM version is the result to emphasize in the report. The deep RL version should be framed as an attempted extension: stable and deep-only at evaluation, but still below the stricter GDP target.
+
+The macro-regulation ablation adds a further analysis layer over the CEM policy:
+
+- Setting: `n_households=10000`, `years=300`, seeds `29,31,37`.
+- After correcting the patch target and resetting seeds fairly, no external
+  macro-regulation variant clearly dominates the original CEM policy on the
+  combined score.
+- Debt-sustainability and automatic-stabilizer rules can slightly raise GDP
+  (`+197,670.63` and `+117,061.74` average per-capita GDP respectively), but
+  they reduce welfare and/or worsen inequality in the current setting.
+- The resource-feasibility shield remains useful as an interpretable safety
+  mechanism for explaining MADDPG's failure mode, but it does not improve the
+  already stable CEM policy here.
+
+Additional trick exploration now includes execution-time rules, parameter
+simplification, and a targeted late-tax grid:
+
+- Execution-time resource shields, tax relief, and labor boosts do not produce
+  a reliable GDP improvement after fair per-rollout seed resetting.
+- Small late-tax simplifications improve welfare and inequality but lower GDP,
+  making them useful as policy-analysis variants rather than a replacement for
+  the main CEM result.
+- The late-tax grid and seven-seed robustness check identify a stable
+  GDP-welfare-inequality trade-off. `L14` (`income_tau_late +0.012`,
+  `wealth_tau_late -0.020`) gives the best robust combined score but only by
+  `+0.0023`; `L16` raises average per-capita GDP by about `+151,997` while
+  lowering welfare and worsening Gini; `L1` raises welfare by about
+  `+1,831,880` and lowers wealth Gini by about `-0.0348` while sacrificing GDP.
+  This is strong evidence of controllable policy trade-offs, not a universal
+  domination of the checked-in CEM policy.
 
 The baseline reproduction evidence is now summarized separately in `BASELINE_REPRODUCTION.md`. The strongest archived baseline row is `HARL-HATRPO stable`, with 10 households, 300 completed years, per-capita GDP 2,505,951.70, wealth Gini 0.4220, and income Gini 0.4364.
 
@@ -109,10 +141,40 @@ An additional N=100 quick reproduction pass has now been completed:
 - Completed N=100 quick runs and summarized them in `results/n100_reproduction_metrics.csv`, `report/n100_reproduction_results.md`, and `report/figures/n100_mappo_maddpg_final_effects.png`.
 - Added and ran Stackelberg/CEM component ablations in `scripts/run_stackelberg_ablation_study.py`. The real ablation outputs are `results/stackelberg_ablation_summary.csv`, `results/stackelberg_ablation_episode_results.csv`, `report/stackelberg_ablation_results.md`, and `report/figures/stackelberg_ablation_results.png`.
 - The ablation study supports three main claims: CEM elite search strongly improves final GDP over the seed policy; government adaptive feedback is necessary for long-horizon completion; late-phase feedback is important for final GDP. Resource feedback and household heterogeneity show trade-offs rather than one-way gains, which should be reported honestly.
+- Added `stackelberg/macro_regulator.py` and `scripts/run_macro_regulation_ablation.py` to evaluate explicit macro-control mechanisms on top of the final CEM policy.
+- Ran the macro-regulation ablation and wrote `results/macro_regulation_ablation_summary.csv`, `results/macro_regulation_ablation_episode_results.csv`, `report/macro_regulation_ablation_results.md`, and `report/figures/macro_regulation_ablation_results.png`.
+- Added `scripts/run_execution_trick_sweep.py` and `scripts/run_policy_simplification_sweep.py` to explore extra execution-time and parameter-simplification tricks.
+- The execution-trick sweep shows that extra post-hoc action rules do not
+  reliably improve GDP after fair seed resetting; growth tax relief slightly
+  improves score/welfare/Gini but not GDP.
+- The policy-simplification sweep shows that small late-tax simplifications can
+  improve welfare and inequality with a tiny score gain, but they lower GDP.
+  This is useful analysis, not a replacement for the main CEM policy.
+- Added `scripts/run_late_tax_grid_sweep.py` and
+  `scripts/run_late_tax_robustness_eval.py` to explore the most active
+  late-phase taxation parameters around the final CEM policy. Outputs are
+  `results/late_tax_grid_sweep_summary.csv`,
+  `results/late_tax_grid_sweep_episode_results.csv`,
+  `results/late_tax_robustness_eval_summary.csv`,
+  `results/late_tax_robustness_eval_episode_results.csv`,
+  `report/late_tax_grid_sweep_results.md`,
+  `report/late_tax_robustness_eval_results.md`, and
+  `report/figures/late_tax_grid_sweep_results.png`.
+- The late-tax robustness check confirms that the best trick is a policy
+  trade-off: L14 has a tiny combined-score gain, L16 is the GDP-oriented
+  variant, and L1 is the welfare/fairness-oriented variant.
+- A small CEM continuation run found a promising high-GDP single-evaluation
+  summary, but its saved parameter vector matched the base policy. This exposed
+  a reproducibility issue in the continuation output path/random-state handling;
+  it should be fixed before claiming a new best policy.
 
 ## Recommended next work
 
 - If time is short, submit the current advanced package and frame MAPPO/MADDPG as N=100 quick reproductions plus explicit paper-budget gap analysis.
 - If more compute time is available, extend MADDPG first because the current N=100 quick run is unstable at evaluation.
 - If a full day is available, run MAPPO/MADDPG over the paper's main tasks with multiple seeds and add longer N=100 curves/table rows.
+- For further improvement, fix per-rollout random-state resetting inside
+  `stackelberg/grouped_cem_stackelberg.py` and rerun CEM continuation from the
+  current policy with multiple evaluation seeds. This is more promising than
+  adding execution-time action tricks.
 - Continue deep RL optimization only after the submission chain is safe. Promising directions are longer final horizon, better GDP-target reward shaping, safer late-stage government spending/tax constraints, and curriculum from the successful 300-year CEM policy.

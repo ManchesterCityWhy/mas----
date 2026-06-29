@@ -47,6 +47,11 @@ python3 scripts/make_comparison_analysis.py
 python3 scripts/make_stackelberg_figures.py
 python3 scripts/design_ablation_experiments.py
 python3 scripts/run_stackelberg_ablation_study.py
+python3 scripts/run_macro_regulation_ablation.py
+python3 scripts/run_execution_trick_sweep.py
+python3 scripts/run_policy_simplification_sweep.py
+python3 scripts/run_late_tax_grid_sweep.py
+python3 scripts/run_late_tax_robustness_eval.py
 python3 scripts/make_paper_reproduction_gap.py
 python3 scripts/build_advanced_report.py
 python3 scripts/build_advanced_package.py
@@ -98,6 +103,9 @@ long N=100 multi-seed runs are actually completed.
 - Final policy comparison figure: `report/figures/final_policy_effects.png`; training-curve comparison figure: `report/figures/training_curve_comparison.png`; MAPPO curve: `report/figures/harl_mappo_model_training_curves.png`.
 - Ablation plan: `results/ablation_experiment_plan.csv` and `report/ablation_experiment_design.md`.
 - Stackelberg/CEM ablation results: `results/stackelberg_ablation_summary.csv`, `results/stackelberg_ablation_episode_results.csv`, `report/stackelberg_ablation_results.md`, and `report/figures/stackelberg_ablation_results.png`.
+- Macro regulation ablation results: `results/macro_regulation_ablation_summary.csv`, `results/macro_regulation_ablation_episode_results.csv`, `report/macro_regulation_ablation_results.md`, and `report/figures/macro_regulation_ablation_results.png`.
+- Execution trick and policy simplification sweeps: `results/execution_trick_sweep_summary.csv`, `results/policy_simplification_sweep_summary.csv`, `report/execution_trick_sweep_results.md`, and `report/policy_simplification_sweep_results.md`.
+- Late-tax trick exploration: `results/late_tax_grid_sweep_summary.csv`, `results/late_tax_robustness_eval_summary.csv`, `report/late_tax_grid_sweep_results.md`, `report/late_tax_robustness_eval_results.md`, and `report/figures/late_tax_grid_sweep_results.png`.
 - Paper-level reproduction gap matrix: `results/paper_reproduction_gap_matrix.csv` and `report/paper_reproduction_gap_analysis.md`.
 - Advanced demo outline: `ADVANCED_DEMO_SCRIPT.md`; terminal walkthrough: `scripts/run_advanced_walkthrough.sh`.
 - Advanced demo transcript: `demo/advanced_demo_walkthrough_transcript.txt`.
@@ -120,7 +128,9 @@ long N=100 multi-seed runs are actually completed.
 - `ha_baseline/` contains the local HARL TaxAI wrapper for HATRPO and MAPPO, runtime HARL integration patch, training/evaluation/summarization entry points, and a short README for these lightweight baselines.
 - `scripts/run_paper_mappo_n100.sh` and `scripts/run_paper_maddpg_n100.sh` are paper-aligned N=100 reproduction entry points for extending the current evidence toward the original TaxAI paper settings.
 - `stackelberg/` contains the large-N grouped mean-field Stackelberg implementation, saved CEM/deep RL models, method notes, and checked-in result CSVs for the advanced coursework direction.
+- `stackelberg/macro_regulator.py` contains an execution-time macro regulation layer with countercyclical, fiscal-sustainability, automatic-stabilizer, and resource-feasibility controls.
 - `scripts/` contains reproducible shell entry points for smoke testing, training, evaluation, plotting, and report building.
+- `scripts/run_late_tax_grid_sweep.py` and `scripts/run_late_tax_robustness_eval.py` explore targeted late-tax policy tricks around the final CEM policy and document the GDP-welfare-inequality trade-off.
 
 See `COURSEWORK_STATUS.md` for the current task interpretation, completed work,
 measured effects, and remaining submission gaps.

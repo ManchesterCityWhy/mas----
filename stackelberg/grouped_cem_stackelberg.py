@@ -315,14 +315,22 @@ def economic_panel(env, previous_gdp: float | None = None) -> dict:
     consumption = np.asarray(getattr(env, "consumption", np.zeros_like(wealth)), dtype=float).reshape(-1)
     tax = np.asarray(getattr(env, "tax_array", np.zeros_like(wealth)), dtype=float).reshape(-1)
     per_capita_gdp = float(getattr(env, "per_household_gdp", 0.0))
+    total_gdp = per_capita_gdp * max(1, int(getattr(env.households, "n_households", len(wealth))))
+    government_debt = float(getattr(env, "Bt", 0.0))
+    next_government_debt = float(getattr(env, "Bt_next", government_debt))
     quantiles = [1, 5, 10, 25, 50, 75, 90, 95, 99]
     out = {
+        "n_households": int(getattr(env.households, "n_households", len(wealth))),
         "per_capita_gdp": per_capita_gdp,
         "gdp_growth": 0.0 if not previous_gdp else float((per_capita_gdp - previous_gdp) / max(abs(previous_gdp), 1.0)),
         "wage_rate": float(getattr(env, "WageRate", 0.0)),
         "interest_rate": float(getattr(env, "interest_rate", 0.0)),
         "aggregate_capital": float(getattr(env, "Kt", 0.0)),
         "aggregate_labor": float(getattr(env, "Lt", 0.0)),
+        "government_debt": government_debt,
+        "next_government_debt": next_government_debt,
+        "debt_to_gdp": float(abs(government_debt) / max(total_gdp, 1.0)),
+        "deficit_to_gdp": float((next_government_debt - government_debt) / max(total_gdp, 1.0)),
         "wealth_gini": safe_gini(env, wealth),
         "income_gini": safe_gini(env, income),
         "mean_wealth": float(np.mean(wealth)),
@@ -478,6 +486,7 @@ def run_episode(
     welfare_aggregation: str = "average",
 ) -> tuple[dict, list[dict], list[dict]]:
     debug(f"episode start seed={seed} horizon={episode_length} collect={collect}")
+    set_global_seed(seed)
     rng = np.random.default_rng(seed)
     env = make_env(
         config=config,

@@ -82,6 +82,18 @@ def main() -> None:
     require_file("results/ablation_experiment_plan.csv", min_size=1000)
     ablation_summary = require_file("results/stackelberg_ablation_summary.csv", min_size=1000)
     require_file("results/stackelberg_ablation_episode_results.csv", min_size=1000)
+    macro_summary = require_file("results/macro_regulation_ablation_summary.csv", min_size=1000)
+    require_file("results/macro_regulation_ablation_episode_results.csv", min_size=1000)
+    trick_summary = require_file("results/execution_trick_sweep_summary.csv", min_size=1000)
+    require_file("results/execution_trick_sweep_episode_results.csv", min_size=1000)
+    simplification_summary = require_file("results/policy_simplification_sweep_summary.csv", min_size=1000)
+    require_file("results/policy_simplification_sweep_episode_results.csv", min_size=1000)
+    late_tax_grid_summary = require_file("results/late_tax_grid_sweep_summary.csv", min_size=1000)
+    require_file("results/late_tax_grid_sweep_episode_results.csv", min_size=1000)
+    late_tax_robustness_summary = require_file("results/late_tax_robustness_eval_summary.csv", min_size=1000)
+    require_file("results/late_tax_robustness_eval_episode_results.csv", min_size=1000)
+    require_file("results/cem_continuation_eval_summary.csv", min_size=200)
+    require_file("results/cem_continuation_eval_episode_results.csv", min_size=200)
     require_file("results/paper_reproduction_gap_matrix.csv", min_size=1000)
     require_file("report/figures/baseline_vs_innovation.png", min_size=1000)
     require_file("report/figures/final_policy_effects.png", min_size=1000)
@@ -90,8 +102,16 @@ def main() -> None:
     require_file("report/figures/harl_mappo_model_training_curves_n100_social_welfare.png", min_size=1000)
     require_file("report/figures/n100_mappo_maddpg_final_effects.png", min_size=1000)
     require_file("report/figures/stackelberg_ablation_results.png", min_size=1000)
+    require_file("report/figures/macro_regulation_ablation_results.png", min_size=1000)
+    require_file("report/figures/late_tax_grid_sweep_results.png", min_size=1000)
     require_file("report/ablation_experiment_design.md", min_size=1000)
     require_file("report/stackelberg_ablation_results.md", min_size=1000)
+    require_file("report/macro_regulation_ablation_results.md", min_size=1000)
+    require_file("report/execution_trick_sweep_results.md", min_size=1000)
+    require_file("report/policy_simplification_sweep_results.md", min_size=1000)
+    require_file("report/late_tax_grid_sweep_results.md", min_size=1000)
+    require_file("report/late_tax_robustness_eval_results.md", min_size=1000)
+    require_file("report/cem_continuation_eval_results.md", min_size=500)
     require_file("report/paper_reproduction_gap_analysis.md", min_size=1000)
     require_file("report/n100_reproduction_results.md", min_size=1000)
     require_file("report/advanced_stackelberg_report_source.md", min_size=3000)
@@ -150,6 +170,55 @@ def main() -> None:
         fail("seed-policy ablation does not show a meaningful final-GDP gap")
     ok("Stackelberg component ablations")
 
+    with macro_summary.open(newline="", encoding="utf-8") as f:
+        macro_rows = {row["id"]: row for row in csv.DictReader(f)}
+    for key in ["M0", "M1", "M2", "M3", "M4", "M5"]:
+        if key not in macro_rows:
+            fail(f"macro regulation summary missing {key}")
+    if as_float(macro_rows["M0"], "years_mean") < 300:
+        fail("macro baseline did not complete")
+    if as_float(macro_rows["M0"], "completed_rate") < 1.0:
+        fail("macro baseline completion rate is below 1")
+    ok("macro regulation ablations")
+
+    with trick_summary.open(newline="", encoding="utf-8") as f:
+        trick_rows = {row["id"]: row for row in csv.DictReader(f)}
+    for key in ["T0", "T1", "T4", "T6"]:
+        if key not in trick_rows:
+            fail(f"execution trick sweep missing {key}")
+    if as_float(trick_rows["T0"], "years_mean") < 300:
+        fail("execution trick baseline did not complete")
+    ok("execution trick sweep")
+
+    with simplification_summary.open(newline="", encoding="utf-8") as f:
+        simplification_rows = {row["id"]: row for row in csv.DictReader(f)}
+    for key in ["P0", "P1", "P5", "P7"]:
+        if key not in simplification_rows:
+            fail(f"policy simplification sweep missing {key}")
+    if as_float(simplification_rows["P0"], "years_mean") < 300:
+        fail("policy simplification baseline did not complete")
+    ok("policy simplification sweep")
+
+    with late_tax_grid_summary.open(newline="", encoding="utf-8") as f:
+        late_tax_grid_rows = {row["id"]: row for row in csv.DictReader(f)}
+    for key in ["L0", "L1", "L14", "L16"]:
+        if key not in late_tax_grid_rows:
+            fail(f"late-tax grid sweep missing {key}")
+    if as_float(late_tax_grid_rows["L0"], "years_mean") < 300:
+        fail("late-tax grid baseline did not complete")
+    ok("late-tax grid sweep")
+
+    with late_tax_robustness_summary.open(newline="", encoding="utf-8") as f:
+        late_tax_robustness_rows = {row["id"]: row for row in csv.DictReader(f)}
+    for key in ["L0", "L1", "L14", "L16"]:
+        if key not in late_tax_robustness_rows:
+            fail(f"late-tax robustness evaluation missing {key}")
+    if as_float(late_tax_robustness_rows["L0"], "seed_count") < 7:
+        fail("late-tax robustness evaluation has fewer than 7 seeds")
+    if as_float(late_tax_robustness_rows["L0"], "years_mean") < 300:
+        fail("late-tax robustness baseline did not complete")
+    ok("late-tax robustness evaluation")
+
     summary = require_file("results/advanced_stackelberg_metrics.csv", min_size=200)
     with summary.open(newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
@@ -180,6 +249,18 @@ def main() -> None:
             "advanced_stackelberg_submission/results/ablation_experiment_plan.csv",
             "advanced_stackelberg_submission/results/stackelberg_ablation_summary.csv",
             "advanced_stackelberg_submission/results/stackelberg_ablation_episode_results.csv",
+            "advanced_stackelberg_submission/results/macro_regulation_ablation_summary.csv",
+            "advanced_stackelberg_submission/results/macro_regulation_ablation_episode_results.csv",
+            "advanced_stackelberg_submission/results/execution_trick_sweep_summary.csv",
+            "advanced_stackelberg_submission/results/execution_trick_sweep_episode_results.csv",
+            "advanced_stackelberg_submission/results/policy_simplification_sweep_summary.csv",
+            "advanced_stackelberg_submission/results/policy_simplification_sweep_episode_results.csv",
+            "advanced_stackelberg_submission/results/late_tax_grid_sweep_summary.csv",
+            "advanced_stackelberg_submission/results/late_tax_grid_sweep_episode_results.csv",
+            "advanced_stackelberg_submission/results/late_tax_robustness_eval_summary.csv",
+            "advanced_stackelberg_submission/results/late_tax_robustness_eval_episode_results.csv",
+            "advanced_stackelberg_submission/results/cem_continuation_eval_summary.csv",
+            "advanced_stackelberg_submission/results/cem_continuation_eval_episode_results.csv",
             "advanced_stackelberg_submission/results/paper_reproduction_gap_matrix.csv",
             "advanced_stackelberg_submission/report/advanced_stackelberg_report_source.md",
             "advanced_stackelberg_submission/report/ablation_experiment_design.md",
@@ -194,8 +275,16 @@ def main() -> None:
             "advanced_stackelberg_submission/report/figures/harl_mappo_model_training_curves_n100_social_welfare.png",
             "advanced_stackelberg_submission/report/figures/n100_mappo_maddpg_final_effects.png",
             "advanced_stackelberg_submission/report/figures/stackelberg_ablation_results.png",
+            "advanced_stackelberg_submission/report/figures/macro_regulation_ablation_results.png",
+            "advanced_stackelberg_submission/report/figures/late_tax_grid_sweep_results.png",
             "advanced_stackelberg_submission/report/n100_reproduction_results.md",
             "advanced_stackelberg_submission/report/stackelberg_ablation_results.md",
+            "advanced_stackelberg_submission/report/macro_regulation_ablation_results.md",
+            "advanced_stackelberg_submission/report/execution_trick_sweep_results.md",
+            "advanced_stackelberg_submission/report/policy_simplification_sweep_results.md",
+            "advanced_stackelberg_submission/report/late_tax_grid_sweep_results.md",
+            "advanced_stackelberg_submission/report/late_tax_robustness_eval_results.md",
+            "advanced_stackelberg_submission/report/cem_continuation_eval_results.md",
             "advanced_stackelberg_submission/output/advanced_stackelberg_report.pdf",
             "advanced_stackelberg_submission/scripts/run_advanced_walkthrough.sh",
             "advanced_stackelberg_submission/scripts/run_harl_mappo_taxai.sh",

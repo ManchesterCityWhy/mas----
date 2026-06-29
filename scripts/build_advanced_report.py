@@ -13,6 +13,11 @@ SOURCE = ROOT / "report" / "advanced_stackelberg_report_source.md"
 FIGURES = ROOT / "report" / "figures"
 ADVANCED_SUMMARY = ROOT / "results" / "advanced_stackelberg_metrics.csv"
 BASELINE_SUMMARY = ROOT / "results" / "baseline_reproduction_metrics.csv"
+MACRO_SUMMARY = ROOT / "results" / "macro_regulation_ablation_summary.csv"
+TRICK_SUMMARY = ROOT / "results" / "execution_trick_sweep_summary.csv"
+SIMPLIFICATION_SUMMARY = ROOT / "results" / "policy_simplification_sweep_summary.csv"
+LATE_TAX_GRID_SUMMARY = ROOT / "results" / "late_tax_grid_sweep_summary.csv"
+LATE_TAX_ROBUSTNESS_SUMMARY = ROOT / "results" / "late_tax_robustness_eval_summary.csv"
 
 PAGE_W, PAGE_H = fitz.paper_size("a4")
 MARGIN = 48
@@ -39,7 +44,18 @@ def wrap(text: str, width: int = 92) -> str:
     return "\n".join(textwrap.wrap(text, width=width))
 
 
-def make_source(cem: dict[str, str], deep: dict[str, str], best_baseline: dict[str, str]) -> str:
+def make_source(
+    cem: dict[str, str],
+    deep: dict[str, str],
+    best_baseline: dict[str, str],
+    macro_best_gdp: dict[str, str],
+    trick_best: dict[str, str],
+    simplification_best: dict[str, str],
+    late_tax_best_score: dict[str, str],
+    late_tax_best_gdp: dict[str, str],
+    late_tax_best_welfare: dict[str, str],
+    late_tax_best_gini: dict[str, str],
+) -> str:
     return f"""# TaxAI Optimal Tax Design: Grouped Mean-Field Stackelberg Policy Search
 
 ## Abstract
@@ -134,6 +150,14 @@ The baseline results are useful but smaller in scale. MAPPO and HATRPO both comp
 
 The main limitation is that the strongest result is a CEM policy-search result rather than a pure deep RL result. The comparison between small-scale baselines and large-N CEM is also not a perfectly controlled same-scale ablation. In addition to the ablation plan, the project now includes evaluation-only component ablations for the final CEM policy. These show that removing government adaptive feedback causes early termination, removing late-phase feedback sharply reduces final GDP, and replacing the final CEM policy with a seed policy loses substantial GDP. Resource feedback and household heterogeneity show GDP-inequality trade-offs, which is reported as a limitation rather than hidden.
 
+## 9. Macro Regulation Layer
+
+We further add an execution-time macro regulation layer on top of the grouped Stackelberg policy. The regulator exposes four interpretable mechanisms: countercyclical fiscal adjustment, debt/GDP sustainability control, automatic stabilizers for inequality and bottom-income stress, and a resource-feasibility shield. This layer does not retrain the CEM policy; it modifies government actions using macro signals before execution.
+
+The corrected three-seed macro ablation shows that no external regulator clearly dominates the original CEM policy on the combined score. The best GDP variant is {macro_best_gdp['id']} / {macro_best_gdp['variant']}, which changes average per-capita GDP by {metric(macro_best_gdp, 'gdp_delta_vs_base')} but also changes welfare and inequality. The execution-trick sweep similarly finds only small post-hoc gains: {trick_best['id']} / {trick_best['variant']} changes score by {metric(trick_best, 'score_delta_vs_base')}. The policy-simplification sweep finds {simplification_best['id']} / {simplification_best['variant']} with score delta {metric(simplification_best, 'score_delta_vs_base')}, mostly by improving welfare and inequality rather than GDP.
+
+We then add a targeted late-tax grid search around the final CEM policy. A seven-seed robustness evaluation confirms a stable trade-off rather than a universal improvement: {late_tax_best_score['id']} / {late_tax_best_score['variant']} gives the best combined score with delta {metric(late_tax_best_score, 'score_delta_vs_base')}; {late_tax_best_gdp['id']} / {late_tax_best_gdp['variant']} raises GDP by {metric(late_tax_best_gdp, 'gdp_delta_vs_base')} but lowers welfare and worsens Gini; {late_tax_best_welfare['id']} / {late_tax_best_welfare['variant']} raises welfare by {metric(late_tax_best_welfare, 'welfare_delta_vs_base')} and {late_tax_best_gini['id']} / {late_tax_best_gini['variant']} gives the lowest wealth Gini. These results are useful as analysis and future warm-start ideas, not as a replacement for the main CEM policy.
+
 ## References
 
 - TaxAI: Foundation Model for Economic Policy Design.
@@ -186,12 +210,40 @@ def add_wrapped_section(doc: fitz.Document, title: str, paragraphs: list[str]) -
 def build() -> None:
     advanced = read_rows(ADVANCED_SUMMARY)
     baselines = read_rows(BASELINE_SUMMARY)
+    macro_rows = read_rows(MACRO_SUMMARY)
+    trick_rows = read_rows(TRICK_SUMMARY)
+    simplification_rows = read_rows(SIMPLIFICATION_SUMMARY)
+    late_tax_grid_rows = read_rows(LATE_TAX_GRID_SUMMARY)
+    late_tax_robustness_rows = read_rows(LATE_TAX_ROBUSTNESS_SUMMARY)
     cem = next(row for row in advanced if row["policy"] == "cem_grouped_stackelberg")
     deep = next(row for row in advanced if row["policy"] == "deep_rl_alpha_1")
     best_baseline = max(baselines, key=lambda row: float(row["per_capita_gdp"]))
+    macro_best_score = max(macro_rows, key=lambda row: float(row["score_mean"]))
+    macro_best_gdp = max(macro_rows, key=lambda row: float(row["per_capita_gdp_mean"]))
+    trick_best = max(trick_rows, key=lambda row: float(row["score_mean"]))
+    simplification_best = max(simplification_rows, key=lambda row: float(row["score_mean"]))
+    late_tax_grid_best = max(late_tax_grid_rows, key=lambda row: float(row["score_mean"]))
+    late_tax_best_score = max(late_tax_robustness_rows, key=lambda row: float(row["score_mean"]))
+    late_tax_best_gdp = max(late_tax_robustness_rows, key=lambda row: float(row["per_capita_gdp_mean"]))
+    late_tax_best_welfare = max(late_tax_robustness_rows, key=lambda row: float(row["average_social_welfare_mean"]))
+    late_tax_best_gini = min(late_tax_robustness_rows, key=lambda row: float(row["wealth_gini_mean"]))
 
     SOURCE.parent.mkdir(parents=True, exist_ok=True)
-    SOURCE.write_text(make_source(cem, deep, best_baseline), encoding="utf-8")
+    SOURCE.write_text(
+        make_source(
+            cem,
+            deep,
+            best_baseline,
+            macro_best_gdp,
+            trick_best,
+            simplification_best,
+            late_tax_best_score,
+            late_tax_best_gdp,
+            late_tax_best_welfare,
+            late_tax_best_gini,
+        ),
+        encoding="utf-8",
+    )
 
     doc = fitz.open()
 
@@ -269,6 +321,50 @@ def build() -> None:
             "The strongest findings are: removing government adaptive feedback terminates at about 137 years on average; removing late-phase feedback completes the horizon but lowers final GDP by more than 1.1e7; replacing the final CEM policy with the seed policy lowers average GDP by more than 8e6.",
             "Resource feedback and household heterogeneity are more nuanced: removing them can slightly raise GDP in this fixed-policy evaluation, but at the cost of worse inequality or weaker interpretability. This supports a balanced claim: the main method's advantage comes from structured CEM search, macro feedback, and long-horizon adaptation, while some group/constraint terms are trade-off controls rather than monotonic GDP boosters.",
         ],
+    )
+
+    page, y = add_page(doc, "Macro Regulation Layer")
+    y = add_text(
+        page,
+        MARGIN,
+        y,
+        "We add a lightweight macro regulation layer on top of the checked-in CEM policy. It is an execution-time regulator rather than a retrained policy. The layer exposes countercyclical fiscal adjustment, debt/GDP sustainability control, automatic stabilizers, and a resource-feasibility shield.",
+        size=10,
+    ) + 6
+    y = add_image(page, FIGURES / "macro_regulation_ablation_results.png", y, height=300)
+    add_text(
+        page,
+        MARGIN,
+        y,
+        f"The corrected three-seed macro ablation shows no external regulator beats the original CEM policy on combined score. The best GDP variant is {macro_best_gdp['id']} / {macro_best_gdp['variant']}, changing GDP by {metric(macro_best_gdp, 'gdp_delta_vs_base')} and score by {metric(macro_best_gdp, 'score_delta_vs_base')}. This strengthens the analysis by showing explicit macro-control mechanisms and their trade-offs without overstating them.",
+        size=10,
+    )
+
+    add_wrapped_section(
+        doc,
+        "Extra Trick Exploration",
+        [
+            f"The execution-trick sweep tests post-hoc rules such as resource shields, growth tax relief, and late labor boosts. The best score variant is {trick_best['id']} / {trick_best['variant']}, with score delta {metric(trick_best, 'score_delta_vs_base')} and GDP delta {metric(trick_best, 'gdp_delta_vs_base')}. The effect is small, so these tricks should be treated as analysis rather than a new best model.",
+            f"The policy-simplification sweep tests whether the CEM parameter vector contains over-conservative feedback terms. The best score variant is {simplification_best['id']} / {simplification_best['variant']}, with score delta {metric(simplification_best, 'score_delta_vs_base')} and GDP delta {metric(simplification_best, 'gdp_delta_vs_base')}. It mainly improves welfare and inequality while slightly lowering GDP.",
+            "A small CEM continuation run produced a promising high-GDP summary, but its saved parameter vector matched the base policy, exposing a reproducibility/output-path issue. The next reliable improvement path is to fix per-rollout random-state resetting and rerun CEM continuation with multiple evaluation seeds.",
+        ],
+    )
+
+    page, y = add_page(doc, "Late-Tax Trick Search")
+    y = add_text(
+        page,
+        MARGIN,
+        y,
+        "A targeted late-tax grid sweep perturbs only the late-phase income-tax and wealth-tax feedback terms around the final CEM policy. This is more informative than adding many post-hoc rules because the saved CEM policy's active degrees of freedom are concentrated in late taxation and resource shielding.",
+        size=10,
+    ) + 6
+    y = add_image(page, FIGURES / "late_tax_grid_sweep_results.png", y, height=330)
+    add_text(
+        page,
+        MARGIN,
+        y,
+        f"The seven-seed robustness check shows a stable trade-off. {late_tax_best_score['id']} / {late_tax_best_score['variant']} gives the best combined score with delta {metric(late_tax_best_score, 'score_delta_vs_base')}. {late_tax_best_gdp['id']} / {late_tax_best_gdp['variant']} raises GDP by {metric(late_tax_best_gdp, 'gdp_delta_vs_base')} but lowers welfare. {late_tax_best_welfare['id']} / {late_tax_best_welfare['variant']} raises welfare by {metric(late_tax_best_welfare, 'welfare_delta_vs_base')} and also gives the lowest wealth Gini among the robust candidates.",
+        size=10,
     )
 
     add_wrapped_section(

@@ -92,6 +92,14 @@ The baseline results are useful but smaller in scale. MAPPO and HATRPO both comp
 
 The main limitation is that the strongest result is a CEM policy-search result rather than a pure deep RL result. The comparison between small-scale baselines and large-N CEM is also not a perfectly controlled same-scale ablation. In addition to the ablation plan, the project now includes evaluation-only component ablations for the final CEM policy. These show that removing government adaptive feedback causes early termination, removing late-phase feedback sharply reduces final GDP, and replacing the final CEM policy with a seed policy loses substantial GDP. Resource feedback and household heterogeneity show GDP-inequality trade-offs, which is reported as a limitation rather than hidden.
 
+## 9. Macro Regulation Layer
+
+We further add an execution-time macro regulation layer on top of the grouped Stackelberg policy. The regulator exposes four interpretable mechanisms: countercyclical fiscal adjustment, debt/GDP sustainability control, automatic stabilizers for inequality and bottom-income stress, and a resource-feasibility shield. This layer does not retrain the CEM policy; it modifies government actions using macro signals before execution.
+
+The corrected three-seed macro ablation shows that no external regulator clearly dominates the original CEM policy on the combined score. The best GDP variant is M2 / debt_sustainability_rule, which changes average per-capita GDP by 197,671 but also changes welfare and inequality. The execution-trick sweep similarly finds only small post-hoc gains: T4 / growth_tax_relief changes score by 0.0008603. The policy-simplification sweep finds P7 / strong_late_tax_no_resource with score delta 0.002442, mostly by improving welfare and inequality rather than GDP.
+
+We then add a targeted late-tax grid search around the final CEM policy. A seven-seed robustness evaluation confirms a stable trade-off rather than a universal improvement: L14 / late_tax_i+0.012_w-0.020 gives the best combined score with delta 0.00229; L16 / late_tax_i+0.012_w+0.040 raises GDP by 151,997 but lowers welfare and worsens Gini; L1 / late_tax_i-0.012_w-0.040 raises welfare by 1,831,880 and L1 / late_tax_i-0.012_w-0.040 gives the lowest wealth Gini. These results are useful as analysis and future warm-start ideas, not as a replacement for the main CEM policy.
+
 ## References
 
 - TaxAI: Foundation Model for Economic Policy Design.
